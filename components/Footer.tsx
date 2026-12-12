@@ -21,7 +21,9 @@ const Footer = () => {
                 borderTopWidth="1px"
                 borderColor="fg"
             >
-                <Text>© 2026 M8DLE</Text>
+                <Text>
+                    © 2026 M8DLE - <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
+                </Text>
                 <Link asChild>
                     <NextLink href="/credits">{t('credits')}</NextLink>
                 </Link>
