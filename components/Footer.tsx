@@ -21,7 +21,7 @@ const Footer = () => {
                 borderTopWidth="1px"
                 borderColor="fg"
             >
-                <Text>
+                <Text fontSize="sm">
                     © 2026 M8DLE - <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
                 </Text>
                 <Link asChild>
