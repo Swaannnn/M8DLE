@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Box, Button, HStack, VStack, Input, Text, IconButton, Dialog, Portal, CloseButton } from '@chakra-ui/react'
+import { Box, Button, HStack, VStack, Text, IconButton, Dialog, Portal, CloseButton } from '@chakra-ui/react'
+import { ClearableInput } from '@/components/ui/ClearableInput'
 import { useTranslations } from 'next-intl'
 import type { Player } from '@/types/player'
 import { LuPlus, LuTrash } from 'react-icons/lu'
@@ -159,10 +160,10 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
                     >
                         <Box>
                             <Text mb="0.5rem">{t('name')}</Text>
-                            <Input
+                            <ClearableInput
                                 required
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onValueChange={setName}
                             />
                         </Box>
 
@@ -191,7 +192,7 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
                         </Box>
 
                         <Box>
-                            <Text mb="0.5rem">{t('imageUrl')}</Text>
+                            <Text mb="0.5rem">{t('image')}</Text>
                             <ImageUpload
                                 value={imageUrl}
                                 onChange={setImageUrl}

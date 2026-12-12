@@ -76,6 +76,12 @@ export const getPlayerJoinYear = (player: Player): number => {
     return entry ? getYear(entry.start.toString()) : -1
 }
 
+/** Date d'arrivée à Gentle Mates en millisecondes, ou `null` si le joueur n'a aucune organisation. */
+export const getPlayerJoinTime = (player: Player): number | null => {
+    const entry = getGentleMatesEntry(player)
+    return entry ? new Date(entry.start.toString()).getTime() : null
+}
+
 export const comparePlayer = (player: Player, target: Player): PlayerComparison => ({
     player: player.id === target.id,
     game: Boolean(player.game?.name && player.game.name === target.game?.name),

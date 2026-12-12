@@ -1,6 +1,7 @@
 'use client'
 
-import { Box, Input, VStack } from '@chakra-ui/react'
+import { Box, VStack } from '@chakra-ui/react'
+import { ClearableInput } from '@/components/ui/ClearableInput'
 import type { Player } from '@/types/player'
 import { useMemo, useState } from 'react'
 import { TABLE_PLAYERS_WIDTH } from '@/constants/sizes'
@@ -43,10 +44,10 @@ const InputPlayersAutocomplete = ({ availablePlayers, onPlayerSelected, disabled
             width="100%"
             maxWidth={TABLE_PLAYERS_WIDTH}
         >
-            <Input
+            <ClearableInput
                 placeholder={t('playersPlaceholder')}
                 value={value}
-                onChange={(e) => setValue(e.target.value)}
+                onValueChange={setValue}
                 onKeyDown={handleKeyDown}
             />
             {value.length > 0 && (

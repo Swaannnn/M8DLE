@@ -22,7 +22,7 @@ export default function AdminPlayersPage() {
     return (
         <VStack
             w="90vw"
-            maxW="1200px"
+            maxW="1400px"
             mx="auto"
             gap="1rem"
             align="stretch"
