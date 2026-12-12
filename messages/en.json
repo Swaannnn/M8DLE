@@ -38,12 +38,28 @@
     },
     "leaderboard": {
         "leaderboardFullCaps": "LEADERBOARD",
-        "leaderboardDescription": "Overall ranking of logged-in players.",
+        "leaderboardDescription": "Overall ranking of logged-in players",
         "player": "Player",
         "victories": "Victories",
         "nbAttempts": "Average number of attempts",
         "nbAttemptsShort": "Nb attempts",
-        "winstreak": "Streak"
+        "winstreak": "Streak",
+        "nbAttemptsDay": "Number of attempts",
+        "nbAttemptsDayShort": "Attempts",
+        "noResults": "No games played in this period yet.",
+        "tabs": {
+            "global": "Overall",
+            "day": "Day",
+            "week": "Week",
+            "month": "Month",
+            "year": "Year"
+        },
+        "periodDescription": {
+            "day": "Today's ranking",
+            "week": "This week's ranking",
+            "month": "Ranking for {month}",
+            "year": "Ranking for {year}"
+        }
     },
     "account": {
         "accountFullCaps": "MY ACCOUNT",
