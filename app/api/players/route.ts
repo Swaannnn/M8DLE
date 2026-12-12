@@ -74,31 +74,34 @@ export async function PATCH(req: NextRequest) {
 
         const content = UpdatePlayerDto.parse(await req.json())
 
-        // Handle organizationPlayers update separately since Prisma's update is tricky with nested arrays
-        if (content.organizationPlayers) {
-            await prisma.organizationPlayer.deleteMany({
-                where: { playerId: content.id },
-            })
-        }
+        // Les organisations sont remplacées en entier : dans une transaction, pour qu'un échec de la mise à jour
+        // ne laisse pas le joueur sans son historique de clubs.
+        const updated = await prisma.$transaction(async (tx) => {
+            if (content.organizationPlayers) {
+                await tx.organizationPlayer.deleteMany({
+                    where: { playerId: content.id },
+                })
+            }
 
-        const updated = await prisma.player.update({
-            where: { id: content.id },
-            data: {
-                name: content.name,
-                birthDate: content.birthDate,
-                imageUrl: content.imageUrl,
-                nationality: content.nationality,
-                gameId: content.gameId,
-                ...(content.organizationPlayers && {
-                    organizationPlayers: {
-                        create: content.organizationPlayers.map((org) => ({
-                            start: org.start,
-                            end: org.end,
-                            organizationId: org.organizationId,
-                        })),
-                    },
-                }),
-            },
+            return tx.player.update({
+                where: { id: content.id },
+                data: {
+                    name: content.name,
+                    birthDate: content.birthDate,
+                    imageUrl: content.imageUrl,
+                    nationality: content.nationality,
+                    gameId: content.gameId,
+                    ...(content.organizationPlayers && {
+                        organizationPlayers: {
+                            create: content.organizationPlayers.map((org) => ({
+                                start: org.start,
+                                end: org.end,
+                                organizationId: org.organizationId,
+                            })),
+                        },
+                    }),
+                },
+            })
         })
 
         await setLastPlayerUpdate()

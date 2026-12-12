@@ -4,7 +4,7 @@ export const OrganizationPlayerDto = z.object({
     id: z.string().optional(),
     start: z.coerce.date(),
     end: z.coerce.date().nullable().optional(),
-    organizationId: z.string(),
+    organizationId: z.string().min(1),
 })
 
 export const CreatePlayerDto = z.object({

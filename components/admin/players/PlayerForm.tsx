@@ -87,9 +87,18 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
     const [gameId, setGameId] = useState(player?.gameId || '')
     const [orgPlayers, setOrgPlayers] = useState<OrgPlayerForm[]>(() => toOrgPlayerForms(player))
     const [loading, setLoading] = useState(false)
+    // Passe à true au premier envoi refusé : les lignes sans organisation affichent alors leur erreur.
+    const [showOrgErrors, setShowOrgErrors] = useState(false)
 
     const handleSubmit = async (e: React.SubmitEvent) => {
         e.preventDefault()
+
+        if (orgPlayers.some((op) => !op.organizationId)) {
+            setShowOrgErrors(true)
+            toaster.create({ description: t('organizationRequired'), type: 'error', closable: true })
+            return
+        }
+
         setLoading(true)
 
         try {
@@ -227,59 +236,78 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
                                 align="stretch"
                                 gap="1rem"
                             >
-                                {orgPlayers.map((op, i) => (
-                                    <HStack
-                                        key={i}
-                                        p="1rem"
-                                        borderWidth="1px"
-                                        borderRadius="md"
-                                        align="end"
-                                        gap="0.75rem"
-                                    >
-                                        <VStack
-                                            align="stretch"
-                                            flex="1"
-                                            minW="200px"
+                                {orgPlayers.map((op, i) => {
+                                    const isOrgMissing = showOrgErrors && !op.organizationId
+
+                                    return (
+                                        <Box
+                                            key={i}
+                                            p="1rem"
+                                            borderWidth="1px"
+                                            borderRadius="md"
+                                            borderColor={isOrgMissing ? 'border.error' : undefined}
                                         >
-                                            <Text fontSize="sm">{t('organizations')}</Text>
-                                            <SearchableSelect
-                                                value={op.organizationId}
-                                                onChange={(val) => updateOrg(i, 'organizationId', val)}
-                                                options={orgs?.map((o) => ({ value: o.id, label: o.name })) || []}
-                                                placeholder={t('select')}
-                                            />
-                                        </VStack>
-                                        <VStack
-                                            align="stretch"
-                                            w="140px"
-                                            flex="0 0 140px"
-                                        >
-                                            <Text fontSize="sm">{t('start')}</Text>
-                                            <CustomDatePicker
-                                                required
-                                                value={op.start}
-                                                onChange={(val) => updateOrg(i, 'start', val || '')}
-                                            />
-                                        </VStack>
-                                        <VStack
-                                            align="stretch"
-                                            w="140px"
-                                            flex="0 0 140px"
-                                        >
-                                            <Text fontSize="sm">{t('end')}</Text>
-                                            <CustomDatePicker
-                                                value={op.end || null}
-                                                onChange={(val) => updateOrg(i, 'end', val)}
-                                            />
-                                        </VStack>
-                                        <IconButton
-                                            variant="outline"
-                                            onClick={() => removeOrg(i)}
-                                        >
-                                            <LuTrash />
-                                        </IconButton>
-                                    </HStack>
-                                ))}
+                                            <HStack
+                                                align="end"
+                                                gap="0.75rem"
+                                            >
+                                                <VStack
+                                                    align="stretch"
+                                                    flex="1"
+                                                    minW="200px"
+                                                >
+                                                    <Text fontSize="sm">{t('organizations')}</Text>
+                                                    <SearchableSelect
+                                                        value={op.organizationId}
+                                                        onChange={(val) => updateOrg(i, 'organizationId', val)}
+                                                        options={
+                                                            orgs?.map((o) => ({ value: o.id, label: o.name })) || []
+                                                        }
+                                                        placeholder={t('select')}
+                                                    />
+                                                </VStack>
+                                                <VStack
+                                                    align="stretch"
+                                                    w="140px"
+                                                    flex="0 0 140px"
+                                                >
+                                                    <Text fontSize="sm">{t('start')}</Text>
+                                                    <CustomDatePicker
+                                                        required
+                                                        value={op.start}
+                                                        onChange={(val) => updateOrg(i, 'start', val || '')}
+                                                    />
+                                                </VStack>
+                                                <VStack
+                                                    align="stretch"
+                                                    w="140px"
+                                                    flex="0 0 140px"
+                                                >
+                                                    <Text fontSize="sm">{t('end')}</Text>
+                                                    <CustomDatePicker
+                                                        value={op.end || null}
+                                                        onChange={(val) => updateOrg(i, 'end', val)}
+                                                    />
+                                                </VStack>
+                                                <IconButton
+                                                    variant="outline"
+                                                    onClick={() => removeOrg(i)}
+                                                >
+                                                    <LuTrash />
+                                                </IconButton>
+                                            </HStack>
+                                            {isOrgMissing && (
+                                                <Text
+                                                    mt="0.5rem"
+                                                    color="fg.error"
+                                                    fontSize="sm"
+                                                >
+                                                    {t('organizationRequired')}
+                                                </Text>
+                                            )}
+                                        </Box>
+                                    )
+                                })}
                             </VStack>
                         </Box>
                     </VStack>
