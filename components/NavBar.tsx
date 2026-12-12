@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { Button, Drawer, HStack, Link, Portal, Text, useBreakpointValue, VStack } from '@chakra-ui/react'
 import { ColorModeButton } from './ui/color-mode'
 import NextLink from 'next/link'
+import { usePathname } from 'next/navigation'
 import { LuMenu } from 'react-icons/lu'
 import { useState } from 'react'
 import LangSwitcher from './LangSwitcher'
@@ -50,6 +51,36 @@ const NavItem = ({ href, label, disabled, onClick }: NavItemProps) => {
             {label}
         </Link>
     )
+}
+
+type MobileNavItemProps = NavItemProps & {
+    size?: 'sm' | 'lg'
+}
+
+const MobileNavItem = ({ href, label, disabled, onClick, size = 'lg' }: MobileNavItemProps) => {
+    const pathname = usePathname()
+    const isActive = href !== undefined && pathname === href
+    const buttonProps = {
+        width: '100%',
+        justifyContent: 'center',
+        size,
+        variant: size === 'lg' ? (isActive ? 'solid' : 'outline') : 'ghost',
+        disabled,
+        onClick,
+    } as const
+
+    if (href && !disabled) {
+        return (
+            <Button
+                {...buttonProps}
+                asChild
+            >
+                <NextLink href={href}>{label}</NextLink>
+            </Button>
+        )
+    }
+
+    return <Button {...buttonProps}>{label}</Button>
 }
 
 const NavBar = ({ maintenance = false }: { maintenance?: boolean }) => {
@@ -136,15 +167,15 @@ const NavBar = ({ maintenance = false }: { maintenance?: boolean }) => {
                                                     </Button>
                                                 </HStack>
                                                 <VStack
-                                                    align="start"
                                                     w="100%"
+                                                    gap="0.75rem"
                                                 >
-                                                    <NavItem
+                                                    <MobileNavItem
                                                         href="/"
                                                         label={t('home')}
                                                         onClick={handleClose}
                                                     />
-                                                    <NavItem
+                                                    <MobileNavItem
                                                         href="/leaderboard"
                                                         label={t('leaderboard')}
                                                         disabled={maintenance}
@@ -153,14 +184,14 @@ const NavBar = ({ maintenance = false }: { maintenance?: boolean }) => {
                                                     {user ? (
                                                         <>
                                                             {user.role === Role.ADMIN && (
-                                                                <NavItem
+                                                                <MobileNavItem
                                                                     href="/admin"
                                                                     label={t('admin')}
                                                                     disabled={maintenance}
                                                                     onClick={handleClose}
                                                                 />
                                                             )}
-                                                            <NavItem
+                                                            <MobileNavItem
                                                                 href="/account"
                                                                 label={t('myAccount')}
                                                                 disabled={maintenance}
@@ -168,7 +199,7 @@ const NavBar = ({ maintenance = false }: { maintenance?: boolean }) => {
                                                             />
                                                         </>
                                                     ) : (
-                                                        <NavItem
+                                                        <MobileNavItem
                                                             label={t('login')}
                                                             disabled={maintenance}
                                                             onClick={() => {
@@ -180,25 +211,36 @@ const NavBar = ({ maintenance = false }: { maintenance?: boolean }) => {
                                                 </VStack>
                                             </VStack>
                                             <VStack
-                                                align="start"
-                                                gap="0.5rem"
+                                                gap="0.25rem"
                                                 pt="1rem"
                                                 borderTopWidth="1px"
                                                 w="100%"
                                             >
-                                                <NavItem
+                                                <MobileNavItem
                                                     href="/credits"
                                                     label={t('credits')}
+                                                    size="sm"
+                                                    onClick={handleClose}
                                                 />
-                                                <NavItem
+                                                <MobileNavItem
                                                     href="/privacy"
                                                     label={t('privacyPolicy')}
+                                                    size="sm"
+                                                    onClick={handleClose}
                                                 />
-                                                <NavItem
+                                                <MobileNavItem
                                                     href="/legal"
                                                     label={t('legalNotice')}
+                                                    size="sm"
+                                                    onClick={handleClose}
                                                 />
-                                                <Text p="1rem 0">© 2026 M8DLE</Text>
+                                                <Text
+                                                    p="1rem 0"
+                                                    textAlign="center"
+                                                    w="100%"
+                                                >
+                                                    © 2026 M8DLE
+                                                </Text>
                                             </VStack>
                                         </VStack>
                                     </Drawer.Body>
