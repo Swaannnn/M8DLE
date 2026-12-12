@@ -238,7 +238,7 @@
         "none": "None",
         "select": "Select...",
         "organizations": "Organizations",
-        "organizationRequired": "Pick an organization for each row, or remove the row",
+        "organizationRequired": "Organization is required",
         "birthDate": "Birth Date",
         "nationalityInput": "Nationality",
         "orgNotAvailable": "Organizations management is not available yet.",

@@ -95,7 +95,6 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
 
         if (orgPlayers.some((op) => !op.organizationId)) {
             setShowOrgErrors(true)
-            toaster.create({ description: t('organizationRequired'), type: 'error', closable: true })
             return
         }
 
@@ -245,7 +244,6 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
                                             p="1rem"
                                             borderWidth="1px"
                                             borderRadius="md"
-                                            borderColor={isOrgMissing ? 'border.error' : undefined}
                                         >
                                             <HStack
                                                 align="end"
@@ -264,6 +262,7 @@ function PlayerFormContent({ onClose, player, onSuccess }: Omit<PlayerFormProps,
                                                             orgs?.map((o) => ({ value: o.id, label: o.name })) || []
                                                         }
                                                         placeholder={t('select')}
+                                                        invalid={isOrgMissing}
                                                     />
                                                 </VStack>
                                                 <VStack
