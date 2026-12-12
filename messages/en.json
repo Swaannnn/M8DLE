@@ -238,6 +238,7 @@
         "none": "None",
         "select": "Select...",
         "organizations": "Organizations",
+        "organizationRequired": "Organization is required",
         "birthDate": "Birth Date",
         "nationalityInput": "Nationality",
         "orgNotAvailable": "Organizations management is not available yet.",

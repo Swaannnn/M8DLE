@@ -9,6 +9,8 @@ export type SearchableSelectProps = {
     options: { value: string; label: string }[]
     placeholder?: string
     width?: BoxProps['width']
+    /** Contour rouge, sans changer la taille du champ. */
+    invalid?: boolean
 }
 
 export function SearchableSelect({
@@ -17,6 +19,7 @@ export function SearchableSelect({
     options,
     placeholder = 'Select...',
     width = 'full',
+    invalid = false,
 }: SearchableSelectProps) {
     const t = useTranslations('ui')
 
@@ -82,7 +85,8 @@ export function SearchableSelect({
                         py="2"
                         borderRadius="md"
                         borderWidth="1px"
-                        borderColor="border"
+                        borderColor={invalid ? 'border.error' : 'border'}
+                        aria-invalid={invalid || undefined}
                         bg="bg.panel"
                         color="fg"
                     />
