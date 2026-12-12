@@ -1,6 +1,6 @@
 'use client'
 
-import { ButtonGroup, IconButton, Pagination } from '@chakra-ui/react'
+import { ButtonGroup, IconButton, Pagination, useBreakpointValue } from '@chakra-ui/react'
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu'
 import constantsParams from '@/constants/constantsParams'
 
@@ -14,6 +14,8 @@ type Props = {
  * Pagination commune aux classements. Ne s'affiche que s'il y a plus d'une page.
  */
 export const LeaderboardPagination = ({ total, page, onPageChange }: Props) => {
+    const isMobile = useBreakpointValue({ base: true, md: false })
+
     if (total <= constantsParams.LEADERBOARD_PAGE_SIZE) return null
 
     const goTo = (target: number) => {
@@ -26,6 +28,8 @@ export const LeaderboardPagination = ({ total, page, onPageChange }: Props) => {
             count={total}
             pageSize={constantsParams.LEADERBOARD_PAGE_SIZE}
             page={page}
+            siblingCount={isMobile ? 0 : 1}
+            boundaryCount={1}
         >
             <ButtonGroup
                 variant="ghost"
