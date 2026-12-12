@@ -38,12 +38,28 @@
     },
     "leaderboard": {
         "leaderboardFullCaps": "CLASSEMENT",
-        "leaderboardDescription": "Classement global des joueurs connectés.",
+        "leaderboardDescription": "Classement global des joueurs connectés",
         "player": "Joueur",
         "victories": "Victoires",
         "nbAttempts": "Nombre d'essais moyen",
         "nbAttemptsShort": "Nb essais",
-        "winstreak": "Série"
+        "winstreak": "Série",
+        "nbAttemptsDay": "Nombre d'essais",
+        "nbAttemptsDayShort": "Essais",
+        "noResults": "Aucune partie jouée sur cette période pour l'instant.",
+        "tabs": {
+            "global": "Global",
+            "day": "Jour",
+            "week": "Semaine",
+            "month": "Mois",
+            "year": "Année"
+        },
+        "periodDescription": {
+            "day": "Classement du jour",
+            "week": "Classement de la semaine",
+            "month": "Classement du mois {monthStartsWithVowel, select, yes {d''{month}} other {de {month}}}",
+            "year": "Classement de l'année {year}"
+        }
     },
     "account": {
         "accountFullCaps": "MON COMPTE",

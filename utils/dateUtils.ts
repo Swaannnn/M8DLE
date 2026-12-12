@@ -7,7 +7,6 @@ dayjs.extend(timezone)
 
 export const TZ = 'Europe/Paris'
 
-
 /**
  * Calcul et renvoi l'age d'une personne en y passant une date.
  *
@@ -98,4 +97,31 @@ export function formatDateForInput(date: string | Date | null | undefined): stri
     } catch {
         return ''
     }
+}
+
+/**
+ * Renvoie les bornes de la période en cours dans le fuseau de jeu, pour le classement par période.
+ * Les dates de partie étant stockées à 00:00:00 UTC (voir `getGameDate`), les bornes le sont aussi :
+ * `start` est inclus, `end` exclu.
+ *
+ * - day : la journée en cours ;
+ * - week : du lundi au dimanche ;
+ * - month : du 1er au dernier jour du mois ;
+ * - year : du 1er janvier au 31 décembre.
+ */
+export function getPeriodRange(period: 'day' | 'week' | 'month' | 'year'): { start: Date; end: Date } {
+    const today = dayjs.utc(getGameDate())
+
+    if (period === 'day') {
+        return { start: today.toDate(), end: today.add(1, 'day').toDate() }
+    }
+
+    if (period === 'week') {
+        // `day()` vaut 0 le dimanche : on recule jusqu'au lundi.
+        const monday = today.subtract((today.day() + 6) % 7, 'day')
+        return { start: monday.toDate(), end: monday.add(1, 'week').toDate() }
+    }
+
+    const start = today.startOf(period)
+    return { start: start.toDate(), end: start.add(1, period).toDate() }
 }
