@@ -1,13 +1,18 @@
 import { useState, useMemo } from 'react'
-import { VStack, Stack, Input, AbsoluteCenter, Spinner, Dialog, Portal, Text, Button } from '@chakra-ui/react'
-import { useTranslations } from 'next-intl'
+import { VStack, HStack, Stack, AbsoluteCenter, Spinner, Dialog, Portal, Text, Button } from '@chakra-ui/react'
+import { useLocale, useTranslations } from 'next-intl'
 import { UsersTable } from './UsersTable'
 import { UserForm } from './UserForm'
 import useSWR from 'swr'
 import { fetcher, type ApiError } from '@/utils/apiClient'
 import type { User } from '@prisma/client'
 import { ApiErrorMessage } from '@/components/ApiErrorMessage'
+import { ListCount } from '@/components/admin/ListCount'
+import { ClearableInput } from '@/components/ui/ClearableInput'
+import { SimpleSelect } from '@/components/ui/SimpleSelect'
 import { useApiErrorToast, useShowApiErrorToast } from '@/hooks/use-api-error-toast'
+
+type UserSort = 'nameAsc' | 'nameDesc' | 'newest' | 'oldest'
 
 export function UsersTab() {
     const t = useTranslations('admin')
@@ -26,21 +31,49 @@ export function UsersTab() {
         }
     }
 
+    const locale = useLocale()
     const [searchQuery, setSearchQuery] = useState('')
+    const [sort, setSort] = useState<UserSort>('newest')
     const [editingUser, setEditingUser] = useState<User | null>(null)
     const [isFormOpen, setIsFormOpen] = useState(false)
     const [userToDelete, setUserToDelete] = useState<string | null>(null)
 
+    const sortOptions = useMemo(
+        () =>
+            [
+                { value: 'newest', label: t('sortNewestSignup') },
+                { value: 'oldest', label: t('sortOldestSignup') },
+                { value: 'nameAsc', label: t('sortNameAsc') },
+                { value: 'nameDesc', label: t('sortNameDesc') },
+            ] satisfies { value: UserSort; label: string }[],
+        [t]
+    )
+
     const filteredUsers = useMemo(() => {
         if (!users) return []
         const q = searchQuery.toLowerCase()
-        return users.filter(
+        const filtered = users.filter(
             (u) =>
                 u.username.toLowerCase().includes(q) ||
                 u.discordId.toLowerCase().includes(q) ||
                 (u.email && u.email.toLowerCase().includes(q))
         )
-    }, [users, searchQuery])
+
+        // Les dates arrivent en chaînes ISO dans le JSON.
+        const createdTime = (user: User) => new Date(user.createdAt).getTime()
+        return filtered.sort((a, b) => {
+            switch (sort) {
+                case 'oldest':
+                    return createdTime(a) - createdTime(b)
+                case 'nameAsc':
+                    return a.username.localeCompare(b.username, locale)
+                case 'nameDesc':
+                    return b.username.localeCompare(a.username, locale)
+                default:
+                    return createdTime(b) - createdTime(a)
+            }
+        })
+    }, [users, searchQuery, sort, locale])
 
     const confirmDelete = async () => {
         if (!userToDelete) return
@@ -65,17 +98,35 @@ export function UsersTab() {
             >
                 <Stack
                     direction={{ base: 'column', lg: 'row' }}
-                    justify="space-between"
-                    mb="1rem"
-                    gap="1rem"
+                    gap="0.5rem"
                 >
-                    <Input
+                    <ClearableInput
                         placeholder={t('searchUser')}
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        maxW={{ base: 'full', lg: '400px' }}
+                        onValueChange={setSearchQuery}
+                        maxW={{ base: 'full', lg: '500px' }}
                     />
                 </Stack>
+
+                {users && (
+                    <HStack
+                        justify="space-between"
+                        mt="0.5rem"
+                    >
+                        <ListCount
+                            label="usersCount"
+                            shown={filteredUsers.length}
+                            total={users.length}
+                        />
+                        <SimpleSelect
+                            aria-label={t('sortBy')}
+                            value={sort}
+                            onChange={setSort}
+                            options={sortOptions}
+                            width="240px"
+                        />
+                    </HStack>
+                )}
 
                 {error ? (
                     <ApiErrorMessage error={error} />

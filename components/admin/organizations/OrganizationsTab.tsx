@@ -1,14 +1,21 @@
 import { useState, useMemo } from 'react'
-import { VStack, Stack, Input, Button, AbsoluteCenter, Spinner, Dialog, Portal, Text } from '@chakra-ui/react'
-import { useTranslations } from 'next-intl'
-import { LuPlus } from 'react-icons/lu'
+import { Badge, VStack, HStack, Stack, Button, AbsoluteCenter, Spinner, Dialog, Portal, Text } from '@chakra-ui/react'
+import { useLocale, useTranslations } from 'next-intl'
+import { LuImageOff, LuPlus } from 'react-icons/lu'
 import { OrganizationsTable } from './OrganizationsTable'
 import { OrganizationForm } from './OrganizationForm'
+import { MISSING_IMAGES_KEY, MissingImagesDialog } from './MissingImagesDialog'
+import type { MissingImagesResponse } from '@/types/organization'
 import useSWR from 'swr'
 import { fetcher, type ApiError } from '@/utils/apiClient'
 import type { Organization } from '@prisma/client'
 import { ApiErrorMessage } from '@/components/ApiErrorMessage'
+import { ListCount } from '@/components/admin/ListCount'
+import { ClearableInput } from '@/components/ui/ClearableInput'
+import { SimpleSelect } from '@/components/ui/SimpleSelect'
 import { useApiErrorToast, useShowApiErrorToast } from '@/hooks/use-api-error-toast'
+
+type OrganizationSort = 'nameAsc' | 'nameDesc'
 
 export function OrganizationsTab() {
     const t = useTranslations('admin')
@@ -23,6 +30,11 @@ export function OrganizationsTab() {
 
     useApiErrorToast(error)
 
+    // Même clé SWR que la popup : le compteur suit les images ajoutées sans requête de plus.
+    const { data: missingImages } = useSWR<MissingImagesResponse>(MISSING_IMAGES_KEY, fetcher)
+    const missingImagesCount = missingImages?.organizations.length ?? 0
+    const [isMissingImagesOpen, setIsMissingImagesOpen] = useState(false)
+
     const deleteOrganization = async (orgId: string) => {
         try {
             await fetcher(`/api/organizations?organizationId=${orgId}`, { method: 'DELETE' })
@@ -32,15 +44,29 @@ export function OrganizationsTab() {
         }
     }
 
+    const locale = useLocale()
     const [searchName, setSearchName] = useState('')
+    const [sort, setSort] = useState<OrganizationSort>('nameAsc')
     const [editingOrg, setEditingOrg] = useState<Organization | null>(null)
     const [isFormOpen, setIsFormOpen] = useState(false)
     const [orgToDelete, setOrgToDelete] = useState<string | null>(null)
 
+    const sortOptions = useMemo(
+        () =>
+            [
+                { value: 'nameAsc', label: t('sortNameAsc') },
+                { value: 'nameDesc', label: t('sortNameDesc') },
+            ] satisfies { value: OrganizationSort; label: string }[],
+        [t]
+    )
+
     const filteredOrganizations = useMemo(() => {
         if (!organizations) return []
-        return organizations.filter((org) => org.name.toLowerCase().includes(searchName.toLowerCase()))
-    }, [organizations, searchName])
+        const query = searchName.toLowerCase()
+        const filtered = organizations.filter((org) => org.name.toLowerCase().includes(query))
+        const direction = sort === 'nameDesc' ? -1 : 1
+        return filtered.sort((a, b) => direction * a.name.localeCompare(b.name, locale))
+    }, [organizations, searchName, sort, locale])
 
     const confirmDelete = async () => {
         if (!orgToDelete) return
@@ -71,23 +97,57 @@ export function OrganizationsTab() {
                 <Stack
                     direction={{ base: 'column', lg: 'row' }}
                     justify="space-between"
-                    mb="1rem"
                     gap="1rem"
                 >
-                    <Input
+                    <ClearableInput
                         placeholder={t('searchOrganization')}
                         value={searchName}
-                        onChange={(e) => setSearchName(e.target.value)}
+                        onValueChange={setSearchName}
                         maxW={{ base: 'full', lg: '400px' }}
                     />
-                    <Button
-                        variant="outline"
-                        onClick={openCreateForm}
-                        w={{ base: 'full', lg: 'auto' }}
+                    <Stack
+                        direction={{ base: 'column', md: 'row' }}
+                        gap="0.75rem"
                     >
-                        <LuPlus /> {t('addOrganization')}
-                    </Button>
+                        {missingImagesCount > 0 && (
+                            <Button
+                                variant="outline"
+                                onClick={() => setIsMissingImagesOpen(true)}
+                                w={{ base: 'full', lg: 'auto' }}
+                            >
+                                <LuImageOff /> {t('missingImagesButton')}
+                                <Badge variant="solid">{missingImagesCount}</Badge>
+                            </Button>
+                        )}
+                        <Button
+                            variant="outline"
+                            onClick={openCreateForm}
+                            w={{ base: 'full', lg: 'auto' }}
+                        >
+                            <LuPlus /> {t('addOrganization')}
+                        </Button>
+                    </Stack>
                 </Stack>
+
+                {organizations && (
+                    <HStack
+                        justify="space-between"
+                        mt="0.5rem"
+                    >
+                        <ListCount
+                            label="organizationsCount"
+                            shown={filteredOrganizations.length}
+                            total={organizations.length}
+                        />
+                        <SimpleSelect
+                            aria-label={t('sortBy')}
+                            value={sort}
+                            onChange={setSort}
+                            options={sortOptions}
+                            width="220px"
+                        />
+                    </HStack>
+                )}
 
                 {error ? (
                     <ApiErrorMessage error={error} />
@@ -115,6 +175,11 @@ export function OrganizationsTab() {
                     setIsFormOpen(false)
                     mutate()
                 }}
+            />
+
+            <MissingImagesDialog
+                open={isMissingImagesOpen}
+                onClose={() => setIsMissingImagesOpen(false)}
             />
 
             <Dialog.Root

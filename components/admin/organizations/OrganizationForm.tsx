@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Box, Button, VStack, Input, Text, Dialog, Portal, CloseButton } from '@chakra-ui/react'
+import { Box, Button, VStack, Text, Dialog, Portal, CloseButton } from '@chakra-ui/react'
+import { ClearableInput } from '@/components/ui/ClearableInput'
 import { useTranslations } from 'next-intl'
 import { ImageUpload } from '@/components/ui/ImageUpload'
 import type { Organization } from '@prisma/client'
@@ -111,15 +112,15 @@ function OrganizationFormContent({ onClose, organization, onSuccess }: Omit<Orga
                     >
                         <Box>
                             <Text mb="0.5rem">{t('name')}</Text>
-                            <Input
+                            <ClearableInput
                                 required
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onValueChange={setName}
                             />
                         </Box>
 
                         <Box>
-                            <Text mb="0.5rem">{t('imageUrl')}</Text>
+                            <Text mb="0.5rem">{t('image')}</Text>
                             <ImageUpload
                                 value={imageUrl}
                                 onChange={setImageUrl}

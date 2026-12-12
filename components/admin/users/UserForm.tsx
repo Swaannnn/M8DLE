@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Box, Button, VStack, Input, Text, Dialog, Portal, CloseButton } from '@chakra-ui/react'
+import { Box, Button, VStack, Text, Dialog, Portal, CloseButton } from '@chakra-ui/react'
+import { ClearableInput } from '@/components/ui/ClearableInput'
 import { useTranslations } from 'next-intl'
 import { SearchableSelect } from '@/components/ui/SearchableSelect'
 import type { User } from '@prisma/client'
@@ -108,19 +109,19 @@ function UserFormContent({ onClose, onSuccess, user }: Omit<UserFormProps, 'open
                     >
                         <Box>
                             <Text mb="0.5rem">{t('username')}</Text>
-                            <Input
+                            <ClearableInput
                                 required
                                 value={username}
-                                onChange={(e) => setUsername(e.target.value)}
+                                onValueChange={setUsername}
                             />
                         </Box>
 
                         <Box>
                             <Text mb="0.5rem">{t('email')}</Text>
-                            <Input
+                            <ClearableInput
                                 type="email"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                onValueChange={setEmail}
                                 placeholder="email@example.com"
                             />
                         </Box>

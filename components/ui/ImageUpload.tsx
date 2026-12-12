@@ -5,8 +5,7 @@ import { Box, Button, Image, VStack, Spinner } from '@chakra-ui/react'
 import { useTranslations } from 'next-intl'
 import { LuUpload, LuTrash } from 'react-icons/lu'
 import { useShowApiErrorToast } from '@/hooks/use-api-error-toast'
-import type { UploadedImage } from '@/types/storage'
-import { fetcher } from '@/utils/apiClient'
+import { uploadImageFile } from '@/utils/uploadImage'
 
 interface ImageUploadProps {
     value: string
@@ -26,16 +25,7 @@ export function ImageUpload({ value, onChange }: ImageUploadProps) {
         setIsUploading(true)
 
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-
-            // Pas de Content-Type manuel : le navigateur doit poser lui-même la boundary du multipart.
-            const uploaded = await fetcher<UploadedImage>('/api/storage', {
-                method: 'POST',
-                body: formData,
-            })
-
-            onChange(uploaded.url)
+            onChange(await uploadImageFile(file))
         } catch (error) {
             showApiErrorToast(error)
         } finally {

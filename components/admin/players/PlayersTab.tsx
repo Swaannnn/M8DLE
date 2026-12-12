@@ -1,8 +1,12 @@
 import { useState, useMemo } from 'react'
-import { VStack, Input, Button, AbsoluteCenter, Spinner, Dialog, Portal, Stack, Text } from '@chakra-ui/react'
-import { useTranslations } from 'next-intl'
+import { VStack, HStack, Button, AbsoluteCenter, Spinner, Dialog, Portal, Stack, Text } from '@chakra-ui/react'
+import { useLocale, useTranslations } from 'next-intl'
 import { LuPlus } from 'react-icons/lu'
 import { SearchableSelect } from '@/components/ui/SearchableSelect'
+import { ClearableInput } from '@/components/ui/ClearableInput'
+import { SimpleSelect } from '@/components/ui/SimpleSelect'
+import { ListCount } from '@/components/admin/ListCount'
+import { getPlayerJoinTime } from '@/utils/player/compare'
 import { PlayersTable } from '@/components/admin/players/PlayersTable'
 import { PlayerForm } from '@/components/admin/players/PlayerForm'
 import { ApiErrorMessage } from '@/components/ApiErrorMessage'
@@ -10,6 +14,8 @@ import useSWR from 'swr'
 import { fetcher, type ApiError } from '@/utils/apiClient'
 import type { Player } from '@/types/player'
 import { useApiErrorToast, useShowApiErrorToast } from '@/hooks/use-api-error-toast'
+
+type PlayerSort = 'default' | 'nameAsc' | 'joinAsc' | 'joinDesc'
 
 export function PlayersTab() {
     const t = useTranslations('admin')
@@ -29,21 +35,49 @@ export function PlayersTab() {
         }
     }
 
+    const locale = useLocale()
+
     const [searchName, setSearchName] = useState('')
     const [selectedGame, setSelectedGame] = useState('')
+    const [sort, setSort] = useState<PlayerSort>('default')
 
     const [editingPlayer, setEditingPlayer] = useState<Player | null>(null)
     const [isFormOpen, setIsFormOpen] = useState(false)
     const [playerToDelete, setPlayerToDelete] = useState<string | null>(null)
 
+    const sortOptions = useMemo(
+        () =>
+            [
+                { value: 'default', label: t('sortDefault') },
+                { value: 'nameAsc', label: t('sortNameAsc') },
+                { value: 'joinAsc', label: t('sortJoinAsc') },
+                { value: 'joinDesc', label: t('sortJoinDesc') },
+            ] satisfies { value: PlayerSort; label: string }[],
+        [t]
+    )
+
     const filteredPlayers = useMemo(() => {
         if (!players) return []
-        return players.filter((player) => {
-            const matchesName = player.name.toLowerCase().includes(searchName.toLowerCase())
+        const query = searchName.toLowerCase()
+        const filtered = players.filter((player) => {
+            const matchesName = player.name.toLowerCase().includes(query)
             const matchesGame = selectedGame ? player.gameId === selectedGame || player.game?.id === selectedGame : true
             return matchesName && matchesGame
         })
-    }, [players, searchName, selectedGame])
+
+        if (sort === 'nameAsc') return filtered.sort((a, b) => a.name.localeCompare(b.name, locale))
+        if (sort === 'joinAsc' || sort === 'joinDesc') {
+            const direction = sort === 'joinAsc' ? 1 : -1
+            return filtered.sort((a, b) => {
+                const joinA = getPlayerJoinTime(a)
+                const joinB = getPlayerJoinTime(b)
+                // Les joueurs sans date d'arrivée restent à la fin, dans les deux sens.
+                if (joinA === null || joinB === null) return (joinA === null ? 1 : 0) - (joinB === null ? 1 : 0)
+                return direction * (joinA - joinB)
+            })
+        }
+        return filtered
+    }, [players, searchName, selectedGame, sort, locale])
 
     const confirmDelete = async () => {
         if (!playerToDelete) return
@@ -74,22 +108,22 @@ export function PlayersTab() {
                 <Stack
                     direction={{ base: 'column', lg: 'row' }}
                     justify="space-between"
-                    mb="1rem"
                     gap="1rem"
                 >
                     <Stack
                         direction={{ base: 'column', md: 'row' }}
                         gap="0.5rem"
                         flex="1"
-                        maxW={{ base: 'full', lg: '600px' }}
+                        maxW={{ base: 'full', lg: '650px' }}
                     >
-                        <Input
+                        <ClearableInput
                             placeholder={t('searchPlayer')}
                             value={searchName}
-                            onChange={(e) => setSearchName(e.target.value)}
+                            onValueChange={setSearchName}
+                            flex="1"
                         />
                         <SearchableSelect
-                            width={{ base: 'full', md: '350px' }}
+                            width={{ base: 'full', md: '300px' }}
                             value={selectedGame}
                             onChange={setSelectedGame}
                             options={games?.map((g) => ({ value: g.id, label: g.name })) || []}
@@ -104,6 +138,26 @@ export function PlayersTab() {
                         <LuPlus /> {t('addPlayer')}
                     </Button>
                 </Stack>
+
+                {players && (
+                    <HStack
+                        justify="space-between"
+                        mt="0.5rem"
+                    >
+                        <ListCount
+                            label="playersCount"
+                            shown={filteredPlayers.length}
+                            total={players.length}
+                        />
+                        <SimpleSelect
+                            aria-label={t('sortBy')}
+                            value={sort}
+                            onChange={setSort}
+                            options={sortOptions}
+                            width="280px"
+                        />
+                    </HStack>
+                )}
 
                 {error ? (
                     <ApiErrorMessage error={error} />

@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
-import { VStack, Stack, Input, Button, AbsoluteCenter, Spinner, Dialog, Portal, Text } from '@chakra-ui/react'
-import { useTranslations } from 'next-intl'
+import { VStack, HStack, Stack, Button, AbsoluteCenter, Spinner, Dialog, Portal, Text } from '@chakra-ui/react'
+import { useLocale, useTranslations } from 'next-intl'
 import { LuPlus } from 'react-icons/lu'
 import { GamesTable } from './GamesTable'
 import { GameForm } from './GameForm'
@@ -8,7 +8,12 @@ import useSWR from 'swr'
 import { fetcher, ApiError } from '@/utils/apiClient'
 import type { Game } from '@prisma/client'
 import { ApiErrorMessage } from '@/components/ApiErrorMessage'
+import { ListCount } from '@/components/admin/ListCount'
+import { ClearableInput } from '@/components/ui/ClearableInput'
+import { SimpleSelect } from '@/components/ui/SimpleSelect'
 import { useApiErrorToast, useShowApiErrorToast } from '@/hooks/use-api-error-toast'
+
+type GameSort = 'nameAsc' | 'nameDesc'
 
 export function GamesTab() {
     const t = useTranslations('admin')
@@ -27,15 +32,30 @@ export function GamesTab() {
         }
     }
 
+    const locale = useLocale()
     const [searchName, setSearchName] = useState('')
+    const [sort, setSort] = useState<GameSort>('nameAsc')
     const [editingGame, setEditingGame] = useState<Game | null>(null)
     const [isFormOpen, setIsFormOpen] = useState(false)
     const [gameToDelete, setGameToDelete] = useState<string | null>(null)
 
+    const sortOptions = useMemo(
+        () =>
+            [
+                { value: 'nameAsc', label: t('sortNameAsc') },
+                { value: 'nameDesc', label: t('sortNameDesc') },
+            ] satisfies { value: GameSort; label: string }[],
+        [t]
+    )
+
     const filteredGames = useMemo(() => {
         if (!games) return []
-        return games.filter((game) => game.name.toLowerCase().includes(searchName.toLowerCase()))
-    }, [games, searchName])
+        const query = searchName.toLowerCase()
+        const direction = sort === 'nameDesc' ? -1 : 1
+        return games
+            .filter((game) => game.name.toLowerCase().includes(query))
+            .sort((a, b) => direction * a.name.localeCompare(b.name, locale))
+    }, [games, searchName, sort, locale])
 
     const confirmDelete = async () => {
         if (!gameToDelete) return
@@ -66,13 +86,12 @@ export function GamesTab() {
                 <Stack
                     direction={{ base: 'column', lg: 'row' }}
                     justify="space-between"
-                    mb="1rem"
                     gap="1rem"
                 >
-                    <Input
+                    <ClearableInput
                         placeholder={t('searchGame')}
                         value={searchName}
-                        onChange={(e) => setSearchName(e.target.value)}
+                        onValueChange={setSearchName}
                         maxW={{ base: 'full', lg: '400px' }}
                     />
                     <Button
@@ -83,6 +102,26 @@ export function GamesTab() {
                         <LuPlus /> {t('addGame')}
                     </Button>
                 </Stack>
+
+                {games && (
+                    <HStack
+                        justify="space-between"
+                        mt="0.5rem"
+                    >
+                        <ListCount
+                            label="gamesCount"
+                            shown={filteredGames.length}
+                            total={games.length}
+                        />
+                        <SimpleSelect
+                            aria-label={t('sortBy')}
+                            value={sort}
+                            onChange={setSort}
+                            options={sortOptions}
+                            width="220px"
+                        />
+                    </HStack>
+                )}
 
                 {error ? (
                     <ApiErrorMessage error={error} />
