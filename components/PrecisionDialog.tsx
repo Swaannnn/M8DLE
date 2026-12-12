@@ -1,7 +1,7 @@
 'use client'
 
 import { Box, Button, CloseButton, Dialog, Heading, HStack, Portal, Stack, Text } from '@chakra-ui/react'
-import { grey, lightGrey, pink } from '@/constants/colors'
+import { grey, greyLightMode, lightGrey, lightGreyLightMode, pink } from '@/constants/colors'
 import { LuChevronsDown, LuChevronsUp } from 'react-icons/lu'
 import { useColorMode } from './ui/color-mode'
 import { useTranslations, useLocale } from 'next-intl'
@@ -42,8 +42,8 @@ const PrecisionDialog = () => {
           })
         : null
 
-    const invalidGrey = colorMode === 'light' ? lightGrey : grey
-    const arrowColor = colorMode === 'light' ? grey : lightGrey
+    const invalidGrey = colorMode === 'light' ? lightGreyLightMode : grey
+    const arrowColor = colorMode === 'light' ? greyLightMode : lightGrey
 
     return (
         <Dialog.Root size="lg">

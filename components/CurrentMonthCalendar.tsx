@@ -1,6 +1,6 @@
 'use client'
 
-import { grey, lightGrey, pink } from '@/constants/colors'
+import { grey, lightGreyLightMode, pink } from '@/constants/colors'
 import { Box, Grid, GridItem, Spinner, Text } from '@chakra-ui/react'
 import { useColorMode } from './ui/color-mode'
 import { getDaysOfMonth, getFirstDayOfMonth } from '@/utils/dateUtils'
@@ -27,7 +27,7 @@ const CurrentMonthCalendar = ({
     const firstDay = getFirstDayOfMonth(date).getDay()
     const startOffset = (firstDay + 6) % 7
     const days = getDaysOfMonth(date)
-    const invalidGrey = colorMode === 'light' ? lightGrey : grey
+    const invalidGrey = colorMode === 'light' ? lightGreyLightMode : grey
     const daysOfWeek = t.raw('days') as string[]
     const resultsByDay = new Map<number, DailyM8DLEResultWithAttemptsCount>()
 
