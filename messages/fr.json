@@ -222,6 +222,11 @@
         "title": "MAINTENANCE",
         "message": "Le site est actuellement en maintenance. Nous travaillons à son amélioration et serons de retour très bientôt !"
     },
+    "notFound": {
+        "title": "404",
+        "message": "Page introuvable. Cette page n'existe pas ou a été déplacée.",
+        "button": "Retour à l'accueil"
+    },
     "metadata": {
         "title": "M8DLE - Devine le joueur Gentle Mates du jour",
         "description": "M8DLE est un jeu quotidien inspiré de Wordle basé sur l'univers Gentle Mates. Devine le joueur du jour et compare ton score avec la communauté.",
