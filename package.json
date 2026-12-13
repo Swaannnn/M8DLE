@@ -52,13 +52,14 @@
     },
     "overrides": {
         "deepmerge-ts": "^8.0.2",
-        "mysql2": "^3.24.4"
+        "mysql2": "^3.24.4",
+        "effect": "^3.22.6"
     },
     "allowScripts": {
-        "@prisma/engines@7.10.0": true,
-        "prisma@7.10.0": true,
         "@parcel/watcher@2.6.0": true,
         "@swc/core@1.16.2": true,
-        "unrs-resolver@1.12.2": true
+        "unrs-resolver@1.12.2": true,
+        "prisma@7.10.1": true,
+        "@prisma/engines@7.10.1": true
     }
 }
