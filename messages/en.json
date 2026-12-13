@@ -221,6 +221,11 @@
         "title": "MAINTENANCE",
         "message": "The site is currently under maintenance. We are working on improving it and will be back shortly!"
     },
+    "notFound": {
+        "title": "404",
+        "message": "Page not found. This page does not exist or has been moved.",
+        "button": "Back to home"
+    },
     "metadata": {
         "title": "M8DLE - Guess the Gentle Mates Player of the Day",
         "description": "M8DLE is a daily game inspired by Wordle and set in the Gentle Mates universe. Guess the player of the day and compare your score with the community.",
