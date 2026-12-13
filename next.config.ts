@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
             },
         ],
     },
+    experimental: {
+        agentUpgrade: 'security',
+    },
 }
 
 const withNextIntl = createNextIntlPlugin()
