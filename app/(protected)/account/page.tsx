@@ -63,7 +63,7 @@ const AccountPage = () => {
         }
     }, [userLoading, loggedOut, router])
 
-    if (userLoading || resultsLoading || winstreakLoading) {
+    if (userLoading || winstreakLoading) {
         return (
             <AbsoluteCenter>
                 <Spinner size="xl" />
@@ -118,10 +118,10 @@ const AccountPage = () => {
                     </VStack>
                     <Badge
                         size="lg"
-                        bg={lightPink}
-                        color="#5b2454"
+                        bg={winstreak > 0 ? lightPink : 'bg'}
+                        color={winstreak > 0 ? '#5b2454' : 'fg'}
                         borderWidth="1px"
-                        borderColor={pink}
+                        borderColor={winstreak > 0 ? pink : 'fg'}
                     >
                         {t('winstreak')} - {t('winstreakDays', { count: winstreak })}
                     </Badge>
@@ -155,6 +155,7 @@ const AccountPage = () => {
                         </IconButton>
                     </HStack>
                     <CurrentMonthCalendar
+                        key={selectedDate.toISOString()}
                         results={data ?? []}
                         loading={resultsLoading}
                         date={selectedDate}
