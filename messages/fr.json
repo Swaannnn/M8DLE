@@ -222,6 +222,12 @@
         "title": "MAINTENANCE",
         "message": "Le site est actuellement en maintenance. Nous travaillons à son amélioration et serons de retour très bientôt !"
     },
+    "authError": {
+        "title": "CONNEXION IMPOSSIBLE",
+        "message": "La connexion avec Discord a échoué. Réessayez dans quelques instants.",
+        "retry": "Réessayer",
+        "home": "Retour à l'accueil"
+    },
     "notFound": {
         "title": "404",
         "message": "Page introuvable. Cette page n'existe pas ou a été déplacée.",

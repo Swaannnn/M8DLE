@@ -221,6 +221,12 @@
         "title": "MAINTENANCE",
         "message": "The site is currently under maintenance. We are working on improving it and will be back shortly!"
     },
+    "authError": {
+        "title": "LOGIN FAILED",
+        "message": "Logging in with Discord failed. Please try again in a moment.",
+        "retry": "Try again",
+        "home": "Back to home"
+    },
     "notFound": {
         "title": "404",
         "message": "Page not found. This page does not exist or has been moved.",
