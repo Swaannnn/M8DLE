@@ -3,13 +3,17 @@ import { createSession } from '@/lib/auth/session'
 import { claimGuestGame } from '@/lib/auth/guestGame'
 import { prisma } from '@/lib/db'
 import { NextRequest, NextResponse } from 'next/server'
-import ApiErrorKey from '@/constants/apiErrorKeys'
 
 export async function GET(request: NextRequest) {
     const redirection = new URL('/', request.url)
+    const errorPage = new URL('/auth/error', request.url)
     const code = request.nextUrl.searchParams.get('code')
     if (!code) {
-        return NextResponse.redirect(redirection)
+        // Annulation par l'utilisateur sur Discord : simple retour à l'accueil.
+        // Toute autre erreur renvoyée par Discord affiche la page d'erreur.
+        const discordError = request.nextUrl.searchParams.get('error')
+        const failed = discordError !== null && discordError !== 'access_denied'
+        return NextResponse.redirect(failed ? errorPage : redirection)
     }
 
     try {
@@ -44,6 +48,6 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(redirection)
     } catch (error) {
         console.error(error)
-        return NextResponse.json({ error: ApiErrorKey.AUTH_FAILED }, { status: 500 })
+        return NextResponse.redirect(errorPage)
     }
 }
