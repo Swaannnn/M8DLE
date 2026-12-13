@@ -8,7 +8,7 @@ import { LuChevronsDown, LuChevronsUp } from 'react-icons/lu'
 import { motion, type Variants } from 'framer-motion'
 import { TABLE_PLAYERS_WIDTH } from '@/constants/sizes'
 import { useColorMode } from './ui/color-mode'
-import { grey, lightGrey, pink } from '@/constants/colors'
+import { grey, greyLightMode, lightGrey, lightGreyLightMode, pink } from '@/constants/colors'
 import { useTranslations } from 'next-intl'
 import { getCurrentOrganization, getPlayerJoinYear, getPreviousOrganization } from '@/utils/player/compare'
 import { getAge } from '@/utils/dateUtils'
@@ -75,8 +75,8 @@ type RowNumberProps = {
 
 const RowNumber = ({ isValid = false, isMore, isLess, children }: RowNumberProps) => {
     const { colorMode } = useColorMode()
-    const invalidGrey = colorMode === 'light' ? lightGrey : grey
-    const arrowColor = colorMode === 'light' ? grey : lightGrey
+    const invalidGrey = colorMode === 'light' ? lightGreyLightMode : grey
+    const arrowColor = colorMode === 'light' ? greyLightMode : lightGrey
 
     return (
         <MotionDiv
@@ -125,7 +125,7 @@ type RowItemProps = {
 
 const RowItem = ({ isValid = false, children }: RowItemProps) => {
     const { colorMode } = useColorMode()
-    const invalidGrey = colorMode === 'light' ? lightGrey : grey
+    const invalidGrey = colorMode === 'light' ? lightGreyLightMode : grey
     return (
         <MotionDiv
             variants={itemVariants}
