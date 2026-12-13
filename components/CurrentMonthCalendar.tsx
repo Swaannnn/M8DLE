@@ -1,12 +1,15 @@
 'use client'
 
 import { grey, lightGreyLightMode, pink } from '@/constants/colors'
-import { Box, Grid, GridItem, Spinner, Text } from '@chakra-ui/react'
+import { Box, Center, Grid, GridItem, Spinner, Text } from '@chakra-ui/react'
+import { useEffect, useRef, useState } from 'react'
 import { useColorMode } from './ui/color-mode'
 import { getDaysOfMonth, getFirstDayOfMonth } from '@/utils/dateUtils'
 import { useTranslations } from 'next-intl'
 import { Tooltip } from './ui/tooltip'
 import { DailyM8DLEResultWithAttemptsCount } from '@/types/m8dleResults'
+
+const TAP_TOOLTIP_DURATION_MS = 1000
 
 const CurrentMonthCalendar = ({
     results,
@@ -19,9 +22,26 @@ const CurrentMonthCalendar = ({
 }) => {
     const { colorMode } = useColorMode()
     const t = useTranslations('calendar')
+    const [openDay, setOpenDay] = useState<number | null>(null)
+    const closeTimeout = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+    useEffect(() => () => clearTimeout(closeTimeout.current), [])
+
+    const openOnTap = (day: number) => {
+        setOpenDay(day)
+        clearTimeout(closeTimeout.current)
+        closeTimeout.current = setTimeout(
+            () => setOpenDay((prev) => (prev === day ? null : prev)),
+            TAP_TOOLTIP_DURATION_MS
+        )
+    }
 
     if (loading) {
-        return <Spinner size="xl" />
+        return (
+            <Center flex="1">
+                <Spinner size="xl" />
+            </Center>
+        )
     }
 
     const firstDay = getFirstDayOfMonth(date).getDay()
@@ -69,6 +89,7 @@ const CurrentMonthCalendar = ({
                         bg={isVictory ? pink : invalidGrey}
                         color={isVictory ? 'black' : 'white'}
                         cursor={isVictory ? 'pointer' : 'default'}
+                        onClick={isVictory ? () => openOnTap(day) : undefined}
                     >
                         {day}
                     </Box>
@@ -84,6 +105,9 @@ const CurrentMonthCalendar = ({
                             content={`${attemptsCount} ${attemptsCount > 1 ? t('tries') : t('try')}`}
                             openDelay={50}
                             closeDelay={100}
+                            closeOnClick={false}
+                            open={openDay === day}
+                            onOpenChange={({ open }) => setOpenDay((prev) => (open ? day : prev === day ? null : prev))}
                             showArrow
                         >
                             {cell}
